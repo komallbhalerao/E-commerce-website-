@@ -7,7 +7,7 @@ let cart=read("maisonCart");
 let wishlist=read("maisonWishlist");
 const getProduct=id=>products.find(p=>p.id===Number(id));
 const firstPath=location.pathname.split("/").filter(Boolean)[0]||"";
-const repoBase=firstPath==="E-commerce-website"?"/E-commerce-website/":"/";
+const repoBase="/E-commerce-website-/";
 const pageUrl=file=>repoBase+file;
 const productUrl=id=>pageUrl("pages/product.html")+"?id="+encodeURIComponent(id);
 const menu=document.querySelector(".menu-toggle");
