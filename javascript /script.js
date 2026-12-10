@@ -9,7 +9,7 @@ const getProduct=id=>products.find(p=>p.id===Number(id));
 const firstPath=location.pathname.split("/").filter(Boolean)[0]||"";
 const repoBase="/E-commerce-website-/";
 const pageUrl=file=>repoBase+file;
-const productUrl=id=>pageUrl("pages/product.html")+"?id="+encodeURIComponent(id);
+const productUrl=id=>pageUrl("pages /product.html")+"?id="+encodeURIComponent(id);
 const menu=document.querySelector(".menu-toggle");
 const nav=document.querySelector(".nav");
 if(menu&&nav)menu.addEventListener("click",()=>nav.classList.toggle("open"));
