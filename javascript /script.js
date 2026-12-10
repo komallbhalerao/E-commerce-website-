@@ -1,37 +1,35 @@
 
 document.addEventListener("DOMContentLoaded",()=>{
 const money=n=>"₹"+Number(n).toLocaleString("en-IN");
-const read=(key,fallback=[])=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
+const read=(key,fallback=[])=>{try{return JSON.parse(localStorage.getItem(key))||fallback;}catch{return fallback;}};
 const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
 let cart=read("maisonCart");
 let wishlist=read("maisonWishlist");
 const getProduct=id=>products.find(p=>p.id===Number(id));
-
+const firstPath=location.pathname.split("/").filter(Boolean)[0]||"";
+const repoBase=firstPath==="E-commerce-website"?"/E-commerce-website/":"/";
+const pageUrl=file=>repoBase+file;
+const productUrl=id=>pageUrl("pages/product.html")+"?id="+encodeURIComponent(id);
 const menu=document.querySelector(".menu-toggle");
 const nav=document.querySelector(".nav");
 if(menu&&nav)menu.addEventListener("click",()=>nav.classList.toggle("open"));
-
 const updateHeader=()=>{
 document.querySelectorAll("[data-cart-count]").forEach(el=>el.textContent=cart.reduce((s,p)=>s+(p.quantity||1),0));
 document.querySelectorAll("[data-wish-count]").forEach(el=>el.textContent=wishlist.length);
 };
-
-const productPagePath=location.pathname.includes("/pages/")?"product.html":"pages/product.html";
-
 const productCard=p=>`
 <article class="product-card">
 <div class="product-image-wrap">
-<a href="${productPagePath}?id=${p.id}" class="product-open"><img class="product-image" src="${p.image}" alt="${p.name}" loading="lazy"></a>
+<a href="${productUrl(p.id)}" class="product-open"><img class="product-image" src="${p.image}" alt="${p.name}" loading="lazy"></a>
 <button class="wish-btn ${wishlist.includes(p.id)?"active":""}" data-wish="${p.id}" aria-label="Toggle wishlist">${wishlist.includes(p.id)?"♥":"♡"}</button>
 </div>
 <div class="product-info">
 <p class="product-category">${p.category}</p>
-<h3><a href="${productPagePath}?id=${p.id}">${p.name}</a></h3>
+<h3><a href="${productUrl(p.id)}">${p.name}</a></h3>
 <p class="price">${money(p.price)}</p>
 <button class="add-btn" data-add="${p.id}">ADD TO BAG</button>
 </div>
 </article>`;
-
 const addToCart=id=>{
 const p=getProduct(id);
 if(!p)return;
@@ -41,14 +39,12 @@ else cart.push({...p,quantity:1});
 write("maisonCart",cart);
 updateHeader();
 };
-
 const toggleWish=id=>{
 id=Number(id);
 wishlist=wishlist.includes(id)?wishlist.filter(x=>x!==id):[...wishlist,id];
 write("maisonWishlist",wishlist);
 updateHeader();
 };
-
 document.addEventListener("click",e=>{
 const add=e.target.closest("[data-add]");
 if(add){
@@ -83,10 +79,8 @@ write("maisonCart",cart);
 renderCart();
 }
 });
-
 const featured=document.getElementById("featured-products-list");
 if(featured)featured.innerHTML=products.slice(0,8).map(productCard).join("");
-
 const shopGrid=document.getElementById("shop-products");
 if(shopGrid){
 const search=document.getElementById("shop-search");
@@ -96,16 +90,14 @@ const filters=[...document.querySelectorAll("[data-category]")];
 let category=new URLSearchParams(location.search).get("category")||"All";
 let term="";
 filters.forEach(b=>b.classList.toggle("active",b.dataset.category===category));
-
 const renderShop=()=>{
 let list=products.filter(p=>(category==="All"||p.category===category)&&(p.name.toLowerCase().includes(term)||p.category.toLowerCase().includes(term)));
 if(sort.value==="low-high")list.sort((a,b)=>a.price-b.price);
 if(sort.value==="high-low")list.sort((a,b)=>b.price-a.price);
 if(sort.value==="name")list.sort((a,b)=>a.name.localeCompare(b.name));
 count.textContent=`Showing ${list.length} of ${products.length} products`;
-shopGrid.innerHTML=list.length?list.map(productCard).join():'<div class="empty-state"><h2>No products found</h2><p>Try another search or category.</p></div>';
+shopGrid.innerHTML=list.length?list.map(productCard).join(""):'<div class="empty-state"><h2>No products found</h2><p>Try another search or category.</p></div>';
 };
-
 filters.forEach(b=>b.addEventListener("click",()=>{
 category=b.dataset.category;
 filters.forEach(x=>x.classList.toggle("active",x===b));
@@ -118,49 +110,32 @@ renderShop();
 sort.addEventListener("change",renderShop);
 renderShop();
 }
-
 const wishGrid=document.getElementById("wishlist-products");
 if(wishGrid){
 const list=products.filter(p=>wishlist.includes(p.id));
-wishGrid.innerHTML=list.length?list.map(productCard).join():'<div class="empty-state"><h2>Your wishlist is waiting</h2><p>Save pieces you love and find them here.</p><a class="btn" href="shop.html">EXPLORE THE COLLECTION</a></div>';
+wishGrid.innerHTML=list.length?list.map(productCard).join(""):`<div class="empty-state"><h2>Your wishlist is waiting</h2><p>Save pieces you love and find them here.</p><a class="btn" href="${pageUrl("pages/shop.html")}">EXPLORE THE COLLECTION</a></div>`;
 }
-
 const cartRoot=document.getElementById("cart-content");
-
 function renderCart(){
 if(!cartRoot)return;
 cart=read("maisonCart");
-
 if(!cart.length){
-cartRoot.innerHTML='<div class="empty-state"><h2>Your bag is currently empty</h2><p>Discover something you love.</p><a class="btn" href="shop.html">CONTINUE SHOPPING</a></div>';
+cartRoot.innerHTML=`<div class="empty-state"><h2>Your bag is currently empty</h2><p>Discover something you love.</p><a class="btn" href="${pageUrl("pages/shop.html")}">CONTINUE SHOPPING</a></div>`;
 updateHeader();
 return;
 }
-
 const subtotal=cart.reduce((s,p)=>s+p.price*p.quantity,0);
-
 cartRoot.innerHTML=`
 <div class="cart-layout">
 <div class="cart-list">${cart.map(p=>`
 <article class="cart-item">
 <img src="${p.image}" alt="${p.name}">
-<div>
-<p class="product-category">${p.category}</p>
-<h3>${p.name}</h3>
-<p>${money(p.price)}</p>
-<div class="quantity">
-<button data-qty="-1" data-id="${p.id}" aria-label="Decrease quantity">−</button>
-<span>${p.quantity}</span>
-<button data-qty="1" data-id="${p.id}" aria-label="Increase quantity">+</button>
+<div><p class="product-category">${p.category}</p><h3>${p.name}</h3><p>${money(p.price)}</p>
+<div class="quantity"><button data-qty="-1" data-id="${p.id}" aria-label="Decrease quantity">−</button><span>${p.quantity}</span><button data-qty="1" data-id="${p.id}" aria-label="Increase quantity">+</button></div>
 </div>
-</div>
-<div class="item-side">
-<p class="line-price">${money(p.price*p.quantity)}</p>
-<button class="remove-btn" data-remove="${p.id}">Remove</button>
-</div>
+<div class="item-side"><p class="line-price">${money(p.price*p.quantity)}</p><button class="remove-btn" data-remove="${p.id}">Remove</button></div>
 </article>`).join("")}</div>
-<aside class="summary">
-<h2>Order Summary</h2>
+<aside class="summary"><h2>Order Summary</h2>
 <div class="summary-row"><span>Subtotal</span><span>${money(subtotal)}</span></div>
 <div class="summary-row"><span>Shipping</span><span>${subtotal>=2499?"Complimentary":money(99)}</span></div>
 <div class="summary-row summary-total"><span>Total</span><span>${money(subtotal+(subtotal>=2499?0:99))}</span></div>
@@ -177,13 +152,11 @@ cartRoot.innerHTML=`
 <button class="btn" type="submit">PLACE DEMO ORDER</button>
 <p class="success-message full" id="order-success"></p>
 </form>`;
-
 document.getElementById("checkout-toggle")?.addEventListener("click",()=>{
 const f=document.getElementById("checkout-form");
 f.style.display="grid";
 f.scrollIntoView({behavior:"smooth",block:"start"});
 });
-
 document.getElementById("checkout-form")?.addEventListener("submit",e=>{
 e.preventDefault();
 cart=[];
@@ -197,27 +170,23 @@ setTimeout(renderCart,4500);
 });
 updateHeader();
 }
-
 renderCart();
-
 const detail=document.getElementById("product-detail");
 if(detail){
 const id=new URLSearchParams(location.search).get("id");
 const p=getProduct(id);
-if(!p)detail.innerHTML='<div class="empty-state"><h2>Product not found</h2><a class="btn" href="shop.html">BACK TO SHOP</a></div>';
+if(!p)detail.innerHTML=`<div class="empty-state"><h2>Product not found</h2><a class="btn" href="${pageUrl("pages/shop.html")}">BACK TO SHOP</a></div>`;
 else detail.innerHTML=`
 <img src="${p.image}" alt="${p.name}">
 <div class="product-detail-copy">
-<p class="product-category">${p.category}</p>
-<h1>${p.name}</h1>
+<p class="product-category">${p.category}</p><h1>${p.name}</h1>
 <div class="price">${money(p.price)}</div>
 <p>A considered everyday piece selected for its timeless look and versatile style. Pair it with your wardrobe favourites for an effortless finish.</p>
 <button class="btn" data-add="${p.id}">ADD TO BAG</button>
 <button class="btn" data-wish="${p.id}" style="margin-left:8px;background:transparent;color:var(--espresso)">♡ SAVE</button>
-<br><a class="back-link" href="shop.html">← Back to all products</a>
+<br><a class="back-link" href="${pageUrl("pages/shop.html")}">← Back to all products</a>
 </div>`;
 }
-
 const contact=document.getElementById("contact-form");
 if(contact)contact.addEventListener("submit",e=>{
 e.preventDefault();
@@ -226,6 +195,5 @@ msg.textContent="Thank you. Your message has been recorded for this demo.";
 msg.style.display="block";
 contact.reset();
 });
-
 updateHeader();
 });
